@@ -9,7 +9,7 @@ SheenSnap uses UV illumination and colour/reflectance measurements inside a dark
 1. Sample cup: clean seawater or a controlled water sample with a tiny amount of cooking oil.
 2. Dark chamber: a cardboard/foam-board or plastic box lined with black paper to block sunlight.
 3. UV LED: illuminates the water surface.
-4. Adafruit AS7341: measures reflected spectral channels.
+4. TCS34725 sensor: measures reflected spectral channels.
 5. Arduino-compatible UNO: reads the sensor and applies the threshold.
 6. Laptop: Arduino Serial Monitor displays the result and readings.
 
