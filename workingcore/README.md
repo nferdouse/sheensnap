@@ -34,7 +34,7 @@ Tester feedback was collected using this [SheenSnap tester feedback form](https:
 
 - Arduino UNO with USB cable
 - TCS34725 RGB colour sensor module
-- Solderless breadboard and jumper wires
+- Jumper wires
 - Black cardboard optical chamber
 - Sample cup, clean water and a safe cooking-oil demonstration sample
 - Laptop running Arduino IDE and Serial Monitor
