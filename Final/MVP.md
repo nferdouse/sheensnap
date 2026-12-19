@@ -97,11 +97,9 @@ The TCS34725 measures reflected RGB light. The Arduino averages readings, conver
 
 The chamber, fixed cup position and controlled lighting reduce changes caused by sunlight and sample placement. A positive result is intended to trigger a repeat test and professional confirmation.
 
-## 7. Novelty and where to see it
+## 7. What is new?
 
-The MVP's novel contribution is the combination of a low-cost RGB optical screen, a fixed dark chamber, immediate green/red field feedback and a clean-water baseline workflow in a portable format designed around Al Dhafra coastal screening.
-
-Judges can see this approach in:
+The MVP's novel contribution is the combination of a low-cost RGB optical screen, a fixed dark chamber, immediate green/red field feedback and a clean-water baseline workflow in a portable format designed keeping in mind Al Dhafra coastal screening.
 
 - The physical chamber and sliding sample door shown in the demonstration video
 - The live RGB readings and decision output in the Serial Monitor
@@ -120,7 +118,7 @@ This is a prototype-level contribution; it is not claimed to be a laboratory oil
 - Baseline comparison and threshold decision
 - Serial Monitor output
 - Green and red LED result indicators
-- Physical black chamber and sliding door
+- Physical black chamber made out of cardboard for the prototype and sliding door
 - In-person testing by two engineers
 
 ### Demonstration or still required
