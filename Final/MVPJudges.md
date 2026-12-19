@@ -92,7 +92,7 @@ t = test sample
 r = take one reading without detection
 ```
 
-The current provisional threshold is `0.010` difference from the clean-water baseline. This value must be recalibrated with real regional samples before field deployment.
+The current provisional threshold is `0.018` difference from the clean-water baseline. This value must be recalibrated with real regional samples before field deployment.
 
 ## 6. Technical notes
 
