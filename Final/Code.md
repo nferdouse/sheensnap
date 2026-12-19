@@ -2,27 +2,43 @@
 #include "Adafruit_TCS34725.h"
 
 // -----------------------------
-// Pin connections
+// LED pins
 // -----------------------------
 const int GREEN_LED_PIN = 6;  // NORMAL
 const int RED_LED_PIN   = 7;  // POSSIBLE SHEEN
 
 // -----------------------------
-// Detection setting
+// Detection threshold
 // -----------------------------
-const float SHEEN_THRESHOLD = 0.010;
+const float SHEEN_THRESHOLD = 0.018;
 
+// -----------------------------
 // TCS34725 sensor
+// -----------------------------
 Adafruit_TCS34725 tcs(
   TCS34725_INTEGRATIONTIME_50MS,
   TCS34725_GAIN_4X
 );
 
+// -----------------------------
 // Clean-water baseline
+// -----------------------------
 float baselineRed = 0.0;
 float baselineGreen = 0.0;
 float baselineBlue = 0.0;
 bool calibrated = false;
+
+// -----------------------------
+// Current sensor readings
+// -----------------------------
+uint16_t rawRed = 0;
+uint16_t rawGreen = 0;
+uint16_t rawBlue = 0;
+uint16_t clearBrightness = 0;
+
+float normalisedRed = 0.0;
+float normalisedGreen = 0.0;
+float normalisedBlue = 0.0;
 
 // -----------------------------
 // Turn both LEDs off
@@ -33,117 +49,94 @@ void ledsOff() {
 }
 
 // -----------------------------
-// Structure for one colour reading
+// Read the sensor once
 // -----------------------------
-struct ColourReading {
-  uint16_t rawRed;
-  uint16_t rawGreen;
-  uint16_t rawBlue;
-  uint16_t clear;
-  float red;
-  float green;
-  float blue;
-};
+void readSensorOnce() {
+  tcs.getRawData(
+    &rawRed,
+    &rawGreen,
+    &rawBlue,
+    &clearBrightness
+  );
 
-// -----------------------------
-// Take one sensor reading
-// -----------------------------
-ColourReading readSensor() {
-  ColourReading reading;
-
-  uint32_t red;
-  uint32_t green;
-  uint32_t blue;
-  uint32_t clear;
-
-  tcs.getRawData(&red, &green, &blue, &clear);
-
-  reading.rawRed = red;
-  reading.rawGreen = green;
-  reading.rawBlue = blue;
-  reading.clear = clear;
-
-  float total = (float)red + (float)green + (float)blue;
+  uint32_t total =
+    (uint32_t)rawRed +
+    (uint32_t)rawGreen +
+    (uint32_t)rawBlue;
 
   if (total > 0) {
-    reading.red = red / total;
-    reading.green = green / total;
-    reading.blue = blue / total;
+    normalisedRed = (float)rawRed / total;
+    normalisedGreen = (float)rawGreen / total;
+    normalisedBlue = (float)rawBlue / total;
   } else {
-    reading.red = 0;
-    reading.green = 0;
-    reading.blue = 0;
+    normalisedRed = 0.0;
+    normalisedGreen = 0.0;
+    normalisedBlue = 0.0;
   }
-
-  return reading;
 }
 
 // -----------------------------
-// Print one reading
+// Average multiple readings
 // -----------------------------
-void printReading(ColourReading reading) {
-  Serial.print("Raw Red: ");
-  Serial.println(reading.rawRed);
+void averageReadings(int numberOfReadings) {
+  uint32_t sumRawRed = 0;
+  uint32_t sumRawGreen = 0;
+  uint32_t sumRawBlue = 0;
+  uint32_t sumClear = 0;
 
-  Serial.print("Raw Green: ");
-  Serial.println(reading.rawGreen);
-
-  Serial.print("Raw Blue: ");
-  Serial.println(reading.rawBlue);
-
-  Serial.print("Clear brightness: ");
-  Serial.println(reading.clear);
-
-  Serial.print("Normalised Red: ");
-  Serial.println(reading.red, 4);
-
-  Serial.print("Normalised Green: ");
-  Serial.println(reading.green, 4);
-
-  Serial.print("Normalised Blue: ");
-  Serial.println(reading.blue, 4);
-}
-
-// -----------------------------
-// Take the average of several readings
-// -----------------------------
-ColourReading averageReading(int numberOfReadings) {
-  ColourReading average;
-
-  uint32_t totalRawRed = 0;
-  uint32_t totalRawGreen = 0;
-  uint32_t totalRawBlue = 0;
-  uint32_t totalClear = 0;
-
-  float totalRed = 0;
-  float totalGreen = 0;
-  float totalBlue = 0;
+  float sumNormalisedRed = 0.0;
+  float sumNormalisedGreen = 0.0;
+  float sumNormalisedBlue = 0.0;
 
   for (int i = 0; i < numberOfReadings; i++) {
-    ColourReading current = readSensor();
+    readSensorOnce();
 
-    totalRawRed += current.rawRed;
-    totalRawGreen += current.rawGreen;
-    totalRawBlue += current.rawBlue;
-    totalClear += current.clear;
+    sumRawRed += rawRed;
+    sumRawGreen += rawGreen;
+    sumRawBlue += rawBlue;
+    sumClear += clearBrightness;
 
-    totalRed += current.red;
-    totalGreen += current.green;
-    totalBlue += current.blue;
+    sumNormalisedRed += normalisedRed;
+    sumNormalisedGreen += normalisedGreen;
+    sumNormalisedBlue += normalisedBlue;
 
     delay(100);
   }
 
-  average.rawRed = totalRawRed / numberOfReadings;
-  average.rawGreen = totalRawGreen / numberOfReadings;
-  average.rawBlue = totalRawBlue / numberOfReadings;
-  average.clear = totalClear / numberOfReadings;
+  rawRed = sumRawRed / numberOfReadings;
+  rawGreen = sumRawGreen / numberOfReadings;
+  rawBlue = sumRawBlue / numberOfReadings;
+  clearBrightness = sumClear / numberOfReadings;
 
-  average.red = totalRed / numberOfReadings;
-  average.green = totalGreen / numberOfReadings;
-  average.blue = totalBlue / numberOfReadings;
+  normalisedRed = sumNormalisedRed / numberOfReadings;
+  normalisedGreen = sumNormalisedGreen / numberOfReadings;
+  normalisedBlue = sumNormalisedBlue / numberOfReadings;
+}
 
-  return average;
+// -----------------------------
+// Print readings
+// -----------------------------
+void printReadings() {
+  Serial.print("Raw Red: ");
+  Serial.println(rawRed);
+
+  Serial.print("Raw Green: ");
+  Serial.println(rawGreen);
+
+  Serial.print("Raw Blue: ");
+  Serial.println(rawBlue);
+
+  Serial.print("Clear brightness: ");
+  Serial.println(clearBrightness);
+
+  Serial.print("Normalised Red: ");
+  Serial.println(normalisedRed, 4);
+
+  Serial.print("Normalised Green: ");
+  Serial.println(normalisedGreen, 4);
+
+  Serial.print("Normalised Blue: ");
+  Serial.println(normalisedBlue, 4);
 }
 
 // -----------------------------
@@ -155,20 +148,21 @@ void calibrateCleanWater() {
   Serial.println();
   Serial.println("CLEAN-WATER CALIBRATION");
   Serial.println("Place clean water in the chamber.");
-  Serial.println("Close the box.");
+  Serial.println("Close the sliding door.");
   Serial.println("Keep the cup and sensor still.");
   Serial.println("Taking readings...");
 
   delay(1500);
 
-  ColourReading cleanReading = averageReading(10);
+  averageReadings(10);
 
-  baselineRed = cleanReading.red;
-  baselineGreen = cleanReading.green;
-  baselineBlue = cleanReading.blue;
+  baselineRed = normalisedRed;
+  baselineGreen = normalisedGreen;
+  baselineBlue = normalisedBlue;
 
   Serial.println();
   Serial.println("CALIBRATION COMPLETE");
+
   Serial.print("Baseline Red: ");
   Serial.println(baselineRed, 4);
 
@@ -180,11 +174,15 @@ void calibrateCleanWater() {
 
   calibrated = true;
 
+  // Both LEDs remain off after calibration
   ledsOff();
+
+  Serial.println();
+  Serial.println("Now replace the water sample and type t.");
 }
 
 // -----------------------------
-// Test a sample
+// Test sample
 // -----------------------------
 void testSample() {
   ledsOff();
@@ -192,27 +190,31 @@ void testSample() {
   if (!calibrated) {
     Serial.println();
     Serial.println("Please calibrate clean water first.");
-    Serial.println("Send the letter b.");
+    Serial.println("Type b and press Send.");
     return;
   }
 
   Serial.println();
   Serial.println("SAMPLE TEST");
   Serial.println("Place the test sample in the same position.");
-  Serial.println("Close the box.");
+  Serial.println("Close the sliding door.");
   Serial.println("Keep the cup and sensor still.");
   Serial.println("Taking readings...");
 
   delay(1500);
 
-  ColourReading sample = averageReading(5);
+  averageReadings(5);
 
-  printReading(sample);
+  printReadings();
+
+  float redDifference = normalisedRed - baselineRed;
+  float greenDifference = normalisedGreen - baselineGreen;
+  float blueDifference = normalisedBlue - baselineBlue;
 
   float difference = sqrt(
-    pow(sample.red - baselineRed, 2) +
-    pow(sample.green - baselineGreen, 2) +
-    pow(sample.blue - baselineBlue, 2)
+    redDifference * redDifference +
+    greenDifference * greenDifference +
+    blueDifference * blueDifference
   );
 
   Serial.print("Difference from clean water: ");
@@ -234,10 +236,11 @@ void testSample() {
   }
 
   Serial.println("-----------------------------");
+  Serial.println("The result LED will stay on until the next command.");
 }
 
 // -----------------------------
-// Take a reading without detection
+// Take one reading only
 // -----------------------------
 void takeOneReading() {
   ledsOff();
@@ -245,15 +248,16 @@ void takeOneReading() {
   Serial.println();
   Serial.println("ONE READING");
 
-  ColourReading reading = averageReading(1);
-  printReading(reading);
+  averageReadings(1);
+  printReadings();
 
   Serial.println("-----------------------------");
+
   ledsOff();
 }
 
 // -----------------------------
-// Arduino setup
+// Setup
 // -----------------------------
 void setup() {
   pinMode(GREEN_LED_PIN, OUTPUT);
@@ -265,7 +269,7 @@ void setup() {
   delay(1000);
 
   Serial.println("SheenSnap Version 1");
-  Serial.println("TCS34725 sensor starting...");
+  Serial.println("Starting TCS34725 sensor...");
 
   if (!tcs.begin()) {
     Serial.println("TCS34725 sensor not found.");
@@ -290,10 +294,11 @@ void setup() {
 }
 
 // -----------------------------
-// Main program
+// Main loop
 // -----------------------------
 void loop() {
-  ledsOff();
+  // Do not turn LEDs off here.
+  // This allows the final result LED to remain on.
 
   if (Serial.available() > 0) {
     char command = Serial.read();
