@@ -15,13 +15,16 @@ The working system consists of:
 - Arduino UNO with USB connection
 - TCS34725 RGB colour sensor
 - Black optical chamber with a vertical sliding sample door
-- Sample cup
+- Sample cup (Normal water and Oil water)
 - Green indicator LED: **NORMAL**
 - Red indicator LED: **POSSIBLE SHEEN**
 - 220–330 Ω resistor for each LED
 - Laptop running Arduino IDE and Serial Monitor
 
-### Live demonstration
+### Final MVP Demonstration
+[Watch the SheenSnap in action]
+
+### Live working core demonstration- Milestone 3
 
 [Watch the SheenSnap working-core video](https://youtube.com/shorts/HeoOCbJPUJU?feature=share)
 
