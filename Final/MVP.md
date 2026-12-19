@@ -32,7 +32,7 @@ The video shows the prototype being operated and the Serial Monitor displaying t
 [Open the tester feedback](https://docs.google.com/spreadsheets/d/1_2RzHJpMn9zemEakBnnpZiYBdjOJjc4aKRbQQztVVN8/edit?usp=sharing)
 
 ### Tester 1 results
-[Open video of Tester1- Electrical and Electronic Engineer testing the Prototype](https://youtube.com/shorts/Rg1eckFKJWQ?feature=share)
+[Open video of Tester1- Electrical and Electronic Engineer testing the Prototype](https://youtube.com/shorts/4N667mI1ldM)
 
 ### Tester 2 results
 [Open video of Tester2- Chemical Engineer testing the Prototype](https://youtube.com/shorts/2WeTMXVHRl8?feature=share)
