@@ -22,7 +22,7 @@ The working system consists of:
 - Laptop running Arduino IDE and Serial Monitor
 
 ### Final MVP Demonstration
-[Watch the SheenSnap in action]
+[Watch the SheenSnap in action](https://youtu.be/fJDJZJ25q9Y)
 
 ### Live working core demonstration- Milestone 3
 
